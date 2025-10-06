@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Files{% endblock %}
+
+{% block content %}
+<div class="upload-form">
+    <h1 class="mb-4">Upload Files</h1>
+    <div class="card">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="security_key" class="form-label">Security Key</label>
+                    <input type="password" class="form-control" id="security_key" name="security_key" required>
+                    <div class="form-text">Enter the security key to upload files.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="semester" class="form-label">Select Semester</label>
+                    <select class="form-select" id="semester" name="semester" required>
+                        <option value="">Choose a semester...</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3">Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                        <option value="Semester 5">Semester 5</option>
+                        <option value="Semester 6">Semester 6</option>
+                        <option value="Semester 7">Semester 7</option>
+                        <option value="Semester 8">Semester 8</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="file" class="form-label">Choose File</label>
+                    <input type="file" class="form-control" id="file" name="file" required>
+                    <div class="form-text">Allowed file types: PDF, DOC, DOCX, PPT, PPTX, TXT, XLSX, CSV</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Upload</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

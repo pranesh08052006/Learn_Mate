@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ semester }}{% endblock %}
+
+{% block content %}
+<div class="semester-view">
+    <div class="row">
+        <!-- Left side: Files List -->
+        <div class="col-lg-8">
+            <h1 class="mb-4">{{ semester }}</h1>
+            {% if files %}
+                <!-- Video Files Section -->
+                {% set video_files = files|select('lower')|select('endswith', ('.mp4', '.avi', '.mov', '.wmv'))|list %}
+                {% if video_files %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-danger text-white">
+                            <i class="fas fa-video me-2"></i>
+                            Video Lectures
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <tbody>
+                                    {% for file in files if file.lower().endswith(('.mp4', '.avi', '.mov', '.wmv')) %}
+                                        <tr>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-video me-2 text-danger"></i>
+                                                    {{ file }}
+                                                </div>
+                                            </td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-sm btn-danger me-2" data-bs-toggle="modal" data-bs-target="#videoModal{{ loop.index }}">
+                                                    <i class="fas fa-play me-1"></i>
+                                                    Play
+                                                </button>
+                                                <a href="{{ url_for('download', semester=semester, filename=file) }}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-download me-1"></i>
+                                                    Download
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- PDF Files Section -->
+                {% set pdf_files = files|select('lower')|select('endswith', '.pdf')|list %}
+                {% if pdf_files %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <i class="fas fa-file-pdf me-2"></i>
+                            Study Materials
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <tbody>
+                                    {% for file in files if file.lower().endswith('.pdf') %}
+                                        <tr>
+                                            <td class="align-middle">
+                                                <div class="draggable-file" draggable="true" data-filename="{{ file }}" data-path="{{ url_for('download', semester=semester, filename=file) }}" data-type="pdf">
+                                                    <i class="fas fa-file-pdf me-2 text-danger"></i>
+                                                    {{ file }}
+                                                </div>
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="{{ url_for('download', semester=semester, filename=file) }}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-download me-1"></i>
+                                                    Download
+                                                </a>
+                                        <button type="button" class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal{{ loop.index }}">
+                                            <i class="fas fa-trash me-1"></i>
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Delete Modal for each file -->
+                                <div class="modal fade" id="deleteModal{{ loop.index }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Delete File</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Enter teacher security key to delete "{{ file }}":</p>
+                                                <form action="{{ url_for('delete', semester=semester, filename=file) }}" method="post">
+                                                    <div class="mb-3">
+                                                        <input type="password" name="security_key" class="form-control" required>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Video Modal -->
+                                {% if file.lower().endswith(('.mp4', '.avi', '.mov', '.wmv')) %}
+                                <div class="modal fade" id="videoModal{{ loop.index }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">{{ file }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <video class="w-100" controls>
+                                                    <source src="{{ url_for('download', semester=semester, filename=file) }}" type="video/mp4">
+                                                    Your browser does not support the video tag.
+                                                </video>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No files available in this semester yet.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right side: Chatbot -->
+        <div class="col-lg-4">
+            <div class="chatbot-container" id="chatbot">
+                <div class="chat-header">
+                    <i class="fas fa-robot me-2"></i>
+                    LearnMate Assistant
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            Hello! I'm your LearnMate Assistant. Drop any document here and I'll help you summarize it.
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area" id="dropZone">
+                    <div class="drop-zone-text">
+                        <i class="fas fa-cloud-upload-alt mb-2"></i>
+                        <p>Drag and drop files here</p>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" class="form-control" placeholder="Type your message..." id="chatInput">
+                        <button class="btn btn-primary" id="sendMessage">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

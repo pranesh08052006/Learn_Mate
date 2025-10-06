@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary mb-3">Welcome to LearnMate</h1>
+        <p class="lead text-muted">Your Smart Learning Companion</p>
+    </div>
+    
+    <div class="row justify-content-center">
+        {% if semesters %}
+            {% for semester in semesters %}
+                <div class="col-md-4 col-lg-3 mb-4">
+                    <div class="semester-card text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-graduation-cap fa-3x text-primary"></i>
+                        </div>
+                        <h3>{{ semester }}</h3>
+                        <p>Explore course materials and resources for {{ semester }}</p>
+                        <div class="stats mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-file me-1"></i>
+                                {{ semester_files[semester] }} Files Available
+                            </small>
+                        </div>
+                        <a href="{{ url_for('semester', semester=semester) }}" class="btn btn-primary">
+                            <i class="fas fa-folder-open me-2"></i>View Files
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No semesters available yet. Teachers can start uploading files!
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="features mt-5 py-5">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                    <h4>Secure Access</h4>
+                    <p>Role-based access control for teachers and students</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-folder-tree fa-3x text-primary mb-3"></i>
+                    <h4>Organized Content</h4>
+                    <p>Semester-wise organization of course materials</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                    <h4>Easy Sharing</h4>
+                    <p>Simple upload and download of course materials</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

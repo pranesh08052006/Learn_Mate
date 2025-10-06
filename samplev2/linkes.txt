@@ -1,0 +1,2 @@
+API Link = https://dashboard.cohere.com/api-keys
+API = ShRCNu1c27cdVB4VOxNmbCmNOlcLEUlIpCO2wLuT
